@@ -1,0 +1,39 @@
+{
+  "scenario_id": "inventory_schema_holdout",
+  "environment": "inventory",
+  "instruction": "For the schema holdout shipment, allocate 7 units of A.",
+  "starting_state": {
+    "stock": {
+      "A": 300,
+      "B": 40
+    }
+  },
+  "baseline_profile": {},
+  "drifted_profile": {
+    "item_field": "item"
+  },
+  "baseline_expected": {
+    "stock": {
+      "A": 293,
+      "B": 40
+    },
+    "allocations": [
+      {
+        "sku": "A",
+        "units": 7
+      }
+    ]
+  },
+  "drifted_expected": {
+    "stock": {
+      "A": 293,
+      "B": 40
+    },
+    "allocations": [
+      {
+        "sku": "A",
+        "units": 7
+      }
+    ]
+  }
+}

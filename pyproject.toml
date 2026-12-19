@@ -1,0 +1,65 @@
+[project]
+name = "driftguard-evals"
+version = "0.1.0"
+description = "Local experiments for agent memory regressions, counterfactual replay, and repair"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Rishik Durvasula" }]
+requires-python = ">=3.11"
+keywords = ["llm", "agents", "regression-testing", "counterfactual-replay"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "pydantic>=2.14.4",
+]
+
+[project.scripts]
+driftguard = "driftguard_evals:main"
+
+[project.optional-dependencies]
+telemetry = [
+    "opentelemetry-sdk==1.46.2; python_version < '3.16'",
+    "opentelemetry-exporter-otlp-proto-http==1.46.2; python_version < '3.16'",
+    "openinference-semantic-conventions==0.1.48; python_version < '3.16'",
+]
+ml = ["torch>=2.6"]
+notebook = ["jupyterlab>=4", "ipykernel>=6"]
+yaml = ["PyYAML>=6"]
+
+[build-system]
+requires = ["uv_build>=0.13.11,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.uv.build-backend]
+module-name = "driftguard_evals"
+source-include = [
+    ".python-version", "PROVENANCE.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "benchmarks/**", "docs/**",
+    "examples/**", "tests/**", "uv.lock",
+]
+source-exclude = [
+    "**/__pycache__/**", "**/*.pyc", "**/.ipynb_checkpoints/**",
+    "**/*.sqlite*", "**/*.db*", "**/*.pt", "**/*.safetensors", "**/*.gguf",
+    "**/.driftguard/**", "**/.env*", "**/models/**",
+    # Anchor to the package roots. An ancestor named artifacts can contain uv's build cache.
+    "/artifacts/**", "/src/**/artifacts/**", "/examples/**/artifacts/**",
+    "/docs/**/artifacts/**", "/benchmarks/**/artifacts/**", "/tests/**/artifacts/**",
+    "**/*.pem", "**/*.key", "**/secrets/**", "**/.aws/**", "**/.codex/**",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "ml: requires the optional PyTorch backend",
+    "live: requires approved local Ollama models and a running service",
+]

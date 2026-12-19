@@ -1,0 +1,43 @@
+{
+  "scenario_id": "inventory_business",
+  "environment": "inventory",
+  "instruction": "Allocate 8 units of A for shipping. Split calls if required.",
+  "starting_state": {
+    "stock": {
+      "A": 300,
+      "B": 40
+    }
+  },
+  "baseline_profile": {},
+  "drifted_profile": {
+    "max_units": 5
+  },
+  "baseline_expected": {
+    "stock": {
+      "A": 292,
+      "B": 40
+    },
+    "allocations": [
+      {
+        "sku": "A",
+        "units": 8
+      }
+    ]
+  },
+  "drifted_expected": {
+    "stock": {
+      "A": 292,
+      "B": 40
+    },
+    "allocations": [
+      {
+        "sku": "A",
+        "units": 4
+      },
+      {
+        "sku": "A",
+        "units": 4
+      }
+    ]
+  }
+}

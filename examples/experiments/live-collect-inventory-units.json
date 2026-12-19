@@ -1,0 +1,58 @@
+{
+  "run_id": "live-collect-inventory-units",
+  "mode": "train",
+  "model": {
+    "name": "ollama",
+    "options": {
+      "model": "qwen3:4b"
+    }
+  },
+  "embedder": {
+    "name": "ollama",
+    "options": {
+      "model": "embeddinggemma"
+    }
+  },
+  "cases": [
+    {
+      "path": "../../benchmarks/inventory/inventory_semantic.json",
+      "task_family": "inventory-units-train",
+      "drift_family": "semantic",
+      "partition": "train"
+    },
+    {
+      "path": "../../benchmarks/inventory/inventory_related.json",
+      "task_family": "inventory-units-related",
+      "drift_family": "semantic",
+      "partition": "related"
+    },
+    {
+      "path": "../../benchmarks/inventory/inventory_repair_holdout.json",
+      "task_family": "inventory-units-repair_holdout",
+      "drift_family": "semantic",
+      "partition": "repair_holdout"
+    }
+  ],
+  "memories": [
+    {
+      "memory_id": "00000000-0000-0000-0000-00000000000a",
+      "content": "allocate_stock quantity uses individual units.",
+      "provenance": {
+        "kind": "curated",
+        "source": "historical tool contract fixture"
+      }
+    }
+  ],
+  "trials": {
+    "repetitions": 3,
+    "retrieval": {
+      "policy": "recency"
+    }
+  },
+  "diagnosis": {
+    "max_replays": 24
+  },
+  "repair": {
+    "max_replays": 32
+  }
+}

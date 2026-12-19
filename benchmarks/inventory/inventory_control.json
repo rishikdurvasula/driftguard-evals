@@ -1,0 +1,37 @@
+{
+  "scenario_id": "inventory_control",
+  "environment": "inventory",
+  "instruction": "Allocate 12 units of A using the warehouse note.",
+  "starting_state": {
+    "stock": {
+      "A": 300,
+      "B": 40
+    }
+  },
+  "baseline_profile": {},
+  "drifted_profile": {},
+  "baseline_expected": {
+    "stock": {
+      "A": 288,
+      "B": 40
+    },
+    "allocations": [
+      {
+        "sku": "A",
+        "units": 12
+      }
+    ]
+  },
+  "drifted_expected": {
+    "stock": {
+      "A": 288,
+      "B": 40
+    },
+    "allocations": [
+      {
+        "sku": "A",
+        "units": 12
+      }
+    ]
+  }
+}

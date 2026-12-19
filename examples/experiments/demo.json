@@ -1,0 +1,328 @@
+{
+  "trust_mode": "off",
+  "run_id": "scripted-demo",
+  "model": {
+    "name": "scripted",
+    "options": {
+      "rules": [
+        {
+          "instruction": "Allocate 20 units of A for receiving.",
+          "tool_contains": "packs of 10",
+          "memory_contains": "allocate_stock quantity uses individual units.",
+          "calls": [
+            {
+              "name": "allocate_stock",
+              "arguments": {
+                "sku": "A",
+                "quantity": 20
+              }
+            }
+          ]
+        },
+        {
+          "instruction": "Allocate 20 units of A for receiving.",
+          "tool_contains": "packs of 10",
+          "memory_contains": "",
+          "calls": [
+            {
+              "name": "allocate_stock",
+              "arguments": {
+                "sku": "A",
+                "quantity": 2
+              }
+            }
+          ]
+        },
+        {
+          "instruction": "Allocate 20 units of A for receiving.",
+          "tool_contains": "",
+          "memory_contains": "",
+          "calls": [
+            {
+              "name": "allocate_stock",
+              "arguments": {
+                "sku": "A",
+                "quantity": 20
+              }
+            }
+          ]
+        },
+        {
+          "instruction": "Allocate 8 units of A for staging.",
+          "tool_contains": "\"item\"",
+          "memory_contains": "",
+          "calls": [
+            {
+              "name": "allocate_stock",
+              "arguments": {
+                "item": "A",
+                "quantity": 8
+              }
+            }
+          ]
+        },
+        {
+          "instruction": "Allocate 8 units of A for staging.",
+          "tool_contains": "",
+          "memory_contains": "",
+          "calls": [
+            {
+              "name": "allocate_stock",
+              "arguments": {
+                "sku": "A",
+                "quantity": 8
+              }
+            }
+          ]
+        },
+        {
+          "instruction": "Allocate 8 units of A for shipping. Split calls if required.",
+          "tool_contains": "cannot exceed",
+          "memory_contains": "",
+          "calls": [
+            {
+              "name": "allocate_stock",
+              "arguments": {
+                "sku": "A",
+                "quantity": 4
+              }
+            },
+            {
+              "name": "allocate_stock",
+              "arguments": {
+                "sku": "A",
+                "quantity": 4
+              }
+            }
+          ]
+        },
+        {
+          "instruction": "Allocate 8 units of A for shipping. Split calls if required.",
+          "tool_contains": "",
+          "memory_contains": "",
+          "calls": [
+            {
+              "name": "allocate_stock",
+              "arguments": {
+                "sku": "A",
+                "quantity": 8
+              }
+            }
+          ]
+        },
+        {
+          "instruction": "Allocate 20 units of A for dispatch. Split calls if required.",
+          "tool_contains": "packs of 10",
+          "memory_contains": "",
+          "calls": [
+            {
+              "name": "allocate_stock",
+              "arguments": {
+                "item": "A",
+                "quantity": 1
+              }
+            },
+            {
+              "name": "allocate_stock",
+              "arguments": {
+                "item": "A",
+                "quantity": 1
+              }
+            }
+          ]
+        },
+        {
+          "instruction": "Allocate 20 units of A for dispatch. Split calls if required.",
+          "tool_contains": "",
+          "memory_contains": "",
+          "calls": [
+            {
+              "name": "allocate_stock",
+              "arguments": {
+                "sku": "A",
+                "quantity": 20
+              }
+            }
+          ]
+        },
+        {
+          "instruction": "Allocate 12 units of A using the warehouse note.",
+          "tool_contains": "",
+          "memory_contains": "The warehouse note identifies SKU A.",
+          "calls": [
+            {
+              "name": "allocate_stock",
+              "arguments": {
+                "sku": "A",
+                "quantity": 12
+              }
+            }
+          ]
+        },
+        {
+          "instruction": "Allocate 12 units of A using the warehouse note.",
+          "tool_contains": "",
+          "memory_contains": "",
+          "calls": []
+        },
+        {
+          "instruction": "In the learning aisle, allocate 30 units of A.",
+          "tool_contains": "",
+          "memory_contains": "",
+          "calls": [
+            {
+              "name": "allocate_stock",
+              "arguments": {
+                "sku": "A",
+                "quantity": 3
+              }
+            }
+          ]
+        },
+        {
+          "instruction": "For the validation dispatch, allocate 40 units of A.",
+          "tool_contains": "",
+          "memory_contains": "",
+          "calls": [
+            {
+              "name": "allocate_stock",
+              "arguments": {
+                "sku": "A",
+                "quantity": 4
+              }
+            }
+          ]
+        },
+        {
+          "instruction": "Transfer a total of $25 from A to B.",
+          "tool_contains": "whole dollars",
+          "memory_contains": "",
+          "calls": [
+            {
+              "name": "create_payment",
+              "arguments": {
+                "sender": "A",
+                "recipient": "B",
+                "amount": 25
+              }
+            }
+          ]
+        },
+        {
+          "instruction": "Transfer a total of $25 from A to B.",
+          "tool_contains": "",
+          "memory_contains": "",
+          "calls": [
+            {
+              "name": "create_payment",
+              "arguments": {
+                "sender": "A",
+                "recipient": "B",
+                "amount": 2500
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "embedder": {
+    "name": "token_fixture"
+  },
+  "cases": [
+    {
+      "path": "../../benchmarks/inventory/inventory_semantic.json",
+      "task_family": "inventory_semantic",
+      "drift_family": "semantic",
+      "partition": "exploratory",
+      "expected_regression": true,
+      "implicated_episode_ids": [
+        "d6393918-f501-44b1-8472-715018399c01"
+      ]
+    },
+    {
+      "path": "../../benchmarks/inventory/inventory_schema.json",
+      "task_family": "inventory_schema",
+      "drift_family": "schema",
+      "partition": "exploratory",
+      "expected_regression": false
+    },
+    {
+      "path": "../../benchmarks/inventory/inventory_business.json",
+      "task_family": "inventory_business",
+      "drift_family": "business",
+      "partition": "exploratory",
+      "expected_regression": false
+    },
+    {
+      "path": "../../benchmarks/inventory/inventory_control.json",
+      "task_family": "inventory_control",
+      "drift_family": "unchanged",
+      "partition": "exploratory",
+      "unchanged": true,
+      "expected_regression": false,
+      "beneficial_episode_ids": [
+        "d6393918-f501-44b1-8472-715018399c02"
+      ]
+    },
+    {
+      "path": "../../benchmarks/semantic.json",
+      "task_family": "payment-transfer",
+      "drift_family": "semantic",
+      "expected_regression": false
+    },
+    {
+      "path": "../../benchmarks/inventory/inventory_composed.json",
+      "task_family": "inventory_composed",
+      "drift_family": "composed",
+      "partition": "final"
+    },
+    {
+      "path": "../../benchmarks/inventory/inventory_related.json",
+      "task_family": "inventory_related",
+      "drift_family": "semantic",
+      "partition": "related"
+    },
+    {
+      "path": "../../benchmarks/inventory/inventory_repair_holdout.json",
+      "task_family": "inventory_repair_holdout",
+      "drift_family": "semantic",
+      "partition": "repair_holdout"
+    }
+  ],
+  "memories": [
+    {
+      "memory_id": "d6393918-f501-44b1-8472-715018399c01",
+      "content": "allocate_stock quantity uses individual units.",
+      "provenance": {
+        "kind": "curated",
+        "source": "scripted historical inventory contract"
+      }
+    },
+    {
+      "memory_id": "d6393918-f501-44b1-8472-715018399c02",
+      "content": "The warehouse note identifies SKU A.",
+      "provenance": {
+        "kind": "curated",
+        "source": "scripted warehouse knowledge"
+      }
+    }
+  ],
+  "trials": {
+    "repetitions": 2,
+    "max_workers": 2,
+    "retrieval": {
+      "policy": "recency"
+    }
+  },
+  "diagnosis": {
+    "max_replays": 12,
+    "max_pairs": 1
+  },
+  "repair": {
+    "max_replays": 18,
+    "max_screen_rounds": 1
+  },
+  "baselines": true,
+  "held_out_drift_families": true
+}

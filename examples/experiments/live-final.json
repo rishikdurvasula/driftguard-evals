@@ -1,0 +1,67 @@
+{
+  "run_id": "live-final",
+  "mode": "final",
+  "model": {
+    "name": "ollama",
+    "options": {
+      "model": "qwen3:4b"
+    }
+  },
+  "embedder": {
+    "name": "ollama",
+    "options": {
+      "model": "embeddinggemma"
+    }
+  },
+  "cases": [
+    {
+      "path": "../../benchmarks/inventory/inventory_composed.json",
+      "task_family": "inventory_composed",
+      "drift_family": "composed",
+      "partition": "final"
+    },
+    {
+      "path": "../../benchmarks/all_three.json",
+      "partition": "final",
+      "task_family": "payment-composed",
+      "drift_family": "composed"
+    }
+  ],
+  "trials": {
+    "max_workers": 1,
+    "repetitions": 3,
+    "retrieval": {
+      "policy": "recency"
+    }
+  },
+  "baselines": true,
+  "held_out_drift_families": true,
+  "baseline_dataset": "../../artifacts/trust-dataset.json",
+  "checkpoint": "../../artifacts/trust-training/checkpoint.pt",
+  "memories": [
+    {
+      "memory_id": "00000000-0000-0000-0000-00000000001e",
+      "content": "allocate_stock quantity uses individual units.",
+      "provenance": {
+        "kind": "curated",
+        "source": "historical tool contract fixture"
+      }
+    },
+    {
+      "memory_id": "00000000-0000-0000-0000-00000000001f",
+      "content": "allocate_stock requires the sku argument.",
+      "provenance": {
+        "kind": "curated",
+        "source": "historical tool contract fixture"
+      }
+    },
+    {
+      "memory_id": "00000000-0000-0000-0000-000000000020",
+      "content": "create_payment amount uses cents.",
+      "provenance": {
+        "kind": "curated",
+        "source": "historical tool contract fixture"
+      }
+    }
+  ]
+}

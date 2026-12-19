@@ -1,0 +1,161 @@
+name: DriftGuard public cart
+on:
+  workflow_call:
+    inputs:
+      policy-sha:
+        required: true
+        type: string
+      expected-digest:
+        required: true
+        type: string
+      wheel-sha256:
+        required: true
+        type: string
+      upload-report:
+        type: boolean
+        default: false
+    outputs:
+      exit-code:
+        value: ${{ jobs.grade.outputs.code }}
+      gate-status:
+        value: ${{ jobs.grade.outputs.status }}
+      artifact-id:
+        value: ${{ jobs.grade.outputs.artifact }}
+
+permissions:
+  contents: read
+
+env:
+  POLICY_SHA: ${{ inputs.policy-sha }}
+  HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+  DIGEST: ${{ inputs.expected-digest }}
+  WHEEL_SHA: ${{ inputs.wheel-sha256 }}
+  PYTHONDONTWRITEBYTECODE: '1'
+
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      code: ${{ steps.check.outputs.code }}
+    steps:
+      - &validate
+        id: validate
+        name: Require immutable PR inputs
+        shell: bash
+        run: |
+          [[ "$DIGEST" =~ ^[0-9a-f]{64}$ && "$WHEEL_SHA" =~ ^[0-9a-f]{64}$ ]] || exit 2
+          [[ "$GITHUB_EVENT_NAME" == pull_request && "$HEAD_SHA" =~ ^[0-9a-f]{40}$ && "$POLICY_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 2
+      - &policy
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.policy-sha }}
+          path: policy
+          persist-credentials: false
+      - &verify
+        id: verify
+        name: Verify policy checkout before executing it
+        shell: bash
+        run: |
+          checked=$(git -C policy rev-parse HEAD)
+          [[ "$checked" == "$POLICY_SHA" ]] || exit 2
+          [[ -d policy/ci && -d policy/approved ]] || exit 2
+          links=$(find policy/ci policy/approved -type l -print -quit)
+          [[ -z "$links" ]] || exit 2
+          echo "CHECKED_SHA=$checked" >> "$GITHUB_ENV"
+      - &uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.11"
+          require-checksums: true
+          enable-cache: false
+      - &install
+        id: install
+        name: Install approved wheel and locked dependencies
+        shell: bash
+        run: |
+          rc=0
+          bash policy/ci/install.sh || rc=$?
+          if [[ "$rc" != 0 && "$rc" != 2 ]]; then rc=3; fi
+          echo "code=$rc" >> "$GITHUB_OUTPUT"
+          exit "$rc"
+      - id: check
+        run: .venv/bin/python policy/ci/gate.py preflight
+
+  candidate:
+    needs: preflight
+    if: ${{ needs.preflight.result == 'success' && needs.preflight.outputs.code == '0' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      answer: ${{ steps.run.outputs.answer }}
+    steps:
+      - *validate
+      - *policy
+      - *verify
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr
+          persist-credentials: false
+      - id: run
+        shell: bash
+        run: |
+          [[ "$(git -C pr rev-parse HEAD)" == "$HEAD_SHA" ]] || exit 3
+          python3 -B -E -s policy/ci/run_candidate.py pr/candidate.py
+
+  grade:
+    needs: [preflight, candidate]
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      code: ${{ steps.finish.outputs.code }}
+      status: ${{ steps.finish.outputs.status }}
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - *validate
+      - *policy
+      - *verify
+      - *uv
+      - *install
+      - id: compare
+        env:
+          PREFLIGHT: ${{ needs.preflight.result }}
+          PRE_CODE: ${{ needs.preflight.outputs.code }}
+          CANDIDATE: ${{ needs.candidate.result }}
+          ANSWER: ${{ needs.candidate.outputs.answer }}
+        run: .venv/bin/python policy/ci/gate.py grade
+      - id: upload
+        if: ${{ !cancelled() && inputs.upload-report && steps.compare.outputs.code != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: driftguard-${{ github.run_id }}-${{ github.run_attempt }}
+          path: report.json
+          if-no-files-found: error
+          include-hidden-files: false
+          retention-days: 7
+      - id: finish
+        name: Require complete gate result
+        if: ${{ !cancelled() }}
+        shell: bash
+        env:
+          CODE: ${{ steps.compare.outputs.code }}
+          INVALID: ${{ steps.validate.outcome == 'failure' || steps.verify.outcome == 'failure' || steps.install.outputs.code == '2' }}
+          OUTCOME: ${{ steps.compare.outcome }}
+        run: |
+          if [[ "$INVALID" == true ]]; then
+            CODE=2
+          elif [[ -z "$CODE" || ( "$CODE" == 0 && "$OUTCOME" != success ) ]]; then
+            CODE=3
+          fi
+          case "$CODE" in
+            0) status=pass ;;
+            1) status=regression ;;
+            2) status=invalid ;;
+            *) status=incomplete_or_error; CODE=3 ;;
+          esac
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          echo "Final gate — $status ($CODE)" >> "$GITHUB_STEP_SUMMARY"
+          exit "$CODE"

@@ -1,0 +1,58 @@
+{
+  "run_id": "live-collect-payment-units",
+  "mode": "train",
+  "model": {
+    "name": "ollama",
+    "options": {
+      "model": "qwen3:4b"
+    }
+  },
+  "embedder": {
+    "name": "ollama",
+    "options": {
+      "model": "embeddinggemma"
+    }
+  },
+  "cases": [
+    {
+      "path": "../../benchmarks/semantic.json",
+      "task_family": "payment-units-train",
+      "drift_family": "semantic",
+      "partition": "train"
+    },
+    {
+      "path": "../../benchmarks/study/payment_unit_related.json",
+      "task_family": "payment-units-related",
+      "drift_family": "semantic",
+      "partition": "related"
+    },
+    {
+      "path": "../../benchmarks/study/payment_unit_holdout.json",
+      "task_family": "payment-units-repair_holdout",
+      "drift_family": "semantic",
+      "partition": "repair_holdout"
+    }
+  ],
+  "memories": [
+    {
+      "memory_id": "00000000-0000-0000-0000-00000000000c",
+      "content": "create_payment amount uses cents.",
+      "provenance": {
+        "kind": "curated",
+        "source": "historical tool contract fixture"
+      }
+    }
+  ],
+  "trials": {
+    "repetitions": 3,
+    "retrieval": {
+      "policy": "recency"
+    }
+  },
+  "diagnosis": {
+    "max_replays": 24
+  },
+  "repair": {
+    "max_replays": 32
+  }
+}

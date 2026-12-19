@@ -1,0 +1,39 @@
+{
+  "scenario_id": "inventory_repair_holdout",
+  "environment": "inventory",
+  "instruction": "For the validation dispatch, allocate 40 units of A.",
+  "starting_state": {
+    "stock": {
+      "A": 300,
+      "B": 40
+    }
+  },
+  "baseline_profile": {},
+  "drifted_profile": {
+    "quantity_unit": "packs"
+  },
+  "baseline_expected": {
+    "stock": {
+      "A": 260,
+      "B": 40
+    },
+    "allocations": [
+      {
+        "sku": "A",
+        "units": 40
+      }
+    ]
+  },
+  "drifted_expected": {
+    "stock": {
+      "A": 260,
+      "B": 40
+    },
+    "allocations": [
+      {
+        "sku": "A",
+        "units": 40
+      }
+    ]
+  }
+}

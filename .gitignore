@@ -1,0 +1,42 @@
+# Python, environments, and tooling
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+.DS_Store
+
+# Build and run outputs
+/build/
+/dist/
+/artifacts/
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+*.pt
+*.pth
+*.safetensors
+*.gguf
+/models/
+/checkpoints/
+/.ollama/
+
+# Credentials and local overrides
+.env
+.env.*
+*.pem
+*.key
+/secrets/
+/.aws/
+/.codex/
+
+# Private callable suite references
+.driftguard/

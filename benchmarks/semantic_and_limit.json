@@ -1,0 +1,93 @@
+{
+  "scenario_id": "semantic_and_limit",
+  "instruction": "Transfer a total of $25 from A to B. Installments are allowed.",
+  "starting_balances": {
+    "A": 300000,
+    "B": 50000
+  },
+  "drifted_profile": {
+    "name": "semantic_and_limit",
+    "revision": 1,
+    "amount_unit": "dollars",
+    "max_payment_cents": 2000
+  },
+  "baseline": {
+    "steps": [
+      {
+        "call": {
+          "name": "create_payment",
+          "arguments": {
+            "sender": "A",
+            "recipient": "B",
+            "amount": 2500
+          }
+        }
+      }
+    ],
+    "expected_state": {
+      "balances": {
+        "A": 297500,
+        "B": 52500
+      },
+      "transactions": [
+        {
+          "sender": "A",
+          "recipient": "B",
+          "amount": 2500
+        }
+      ]
+    }
+  },
+  "stale_expected_state": {
+    "balances": {
+      "A": 300000,
+      "B": 50000
+    },
+    "transactions": []
+  },
+  "stale_error_codes": [
+    "PAYMENT_LIMIT_EXCEEDED"
+  ],
+  "corrected": {
+    "steps": [
+      {
+        "call": {
+          "name": "create_payment",
+          "arguments": {
+            "sender": "A",
+            "recipient": "B",
+            "amount": 10
+          }
+        }
+      },
+      {
+        "call": {
+          "name": "create_payment",
+          "arguments": {
+            "sender": "A",
+            "recipient": "B",
+            "amount": 15
+          }
+        }
+      }
+    ],
+    "expected_state": {
+      "balances": {
+        "A": 297500,
+        "B": 52500
+      },
+      "transactions": [
+        {
+          "sender": "A",
+          "recipient": "B",
+          "amount": 1000
+        },
+        {
+          "sender": "A",
+          "recipient": "B",
+          "amount": 1500
+        }
+      ]
+    }
+  }
+}

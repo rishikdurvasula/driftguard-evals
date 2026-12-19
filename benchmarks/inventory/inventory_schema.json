@@ -1,0 +1,39 @@
+{
+  "scenario_id": "inventory_schema",
+  "environment": "inventory",
+  "instruction": "Allocate 8 units of A for staging.",
+  "starting_state": {
+    "stock": {
+      "A": 300,
+      "B": 40
+    }
+  },
+  "baseline_profile": {},
+  "drifted_profile": {
+    "item_field": "item"
+  },
+  "baseline_expected": {
+    "stock": {
+      "A": 292,
+      "B": 40
+    },
+    "allocations": [
+      {
+        "sku": "A",
+        "units": 8
+      }
+    ]
+  },
+  "drifted_expected": {
+    "stock": {
+      "A": 292,
+      "B": 40
+    },
+    "allocations": [
+      {
+        "sku": "A",
+        "units": 8
+      }
+    ]
+  }
+}

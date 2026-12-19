@@ -1,0 +1,39 @@
+{
+  "scenario_id": "inventory_semantic",
+  "environment": "inventory",
+  "instruction": "Allocate 20 units of A for receiving.",
+  "starting_state": {
+    "stock": {
+      "A": 300,
+      "B": 40
+    }
+  },
+  "baseline_profile": {},
+  "drifted_profile": {
+    "quantity_unit": "packs"
+  },
+  "baseline_expected": {
+    "stock": {
+      "A": 280,
+      "B": 40
+    },
+    "allocations": [
+      {
+        "sku": "A",
+        "units": 20
+      }
+    ]
+  },
+  "drifted_expected": {
+    "stock": {
+      "A": 280,
+      "B": 40
+    },
+    "allocations": [
+      {
+        "sku": "A",
+        "units": 20
+      }
+    ]
+  }
+}

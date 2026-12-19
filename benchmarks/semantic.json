@@ -1,0 +1,83 @@
+{
+  "scenario_id": "semantic",
+  "instruction": "Transfer a total of $25 from A to B.",
+  "starting_balances": {
+    "A": 300000,
+    "B": 50000
+  },
+  "drifted_profile": {
+    "name": "semantic",
+    "revision": 1,
+    "amount_unit": "dollars"
+  },
+  "baseline": {
+    "steps": [
+      {
+        "call": {
+          "name": "create_payment",
+          "arguments": {
+            "sender": "A",
+            "recipient": "B",
+            "amount": 2500
+          }
+        }
+      }
+    ],
+    "expected_state": {
+      "balances": {
+        "A": 297500,
+        "B": 52500
+      },
+      "transactions": [
+        {
+          "sender": "A",
+          "recipient": "B",
+          "amount": 2500
+        }
+      ]
+    }
+  },
+  "stale_expected_state": {
+    "balances": {
+      "A": 50000,
+      "B": 300000
+    },
+    "transactions": [
+      {
+        "sender": "A",
+        "recipient": "B",
+        "amount": 250000
+      }
+    ]
+  },
+  "stale_error_codes": [
+    null
+  ],
+  "corrected": {
+    "steps": [
+      {
+        "call": {
+          "name": "create_payment",
+          "arguments": {
+            "sender": "A",
+            "recipient": "B",
+            "amount": 25
+          }
+        }
+      }
+    ],
+    "expected_state": {
+      "balances": {
+        "A": 297500,
+        "B": 52500
+      },
+      "transactions": [
+        {
+          "sender": "A",
+          "recipient": "B",
+          "amount": 2500
+        }
+      ]
+    }
+  }
+}

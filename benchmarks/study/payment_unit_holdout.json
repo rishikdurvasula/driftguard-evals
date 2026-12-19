@@ -1,0 +1,46 @@
+{
+  "scenario_id": "payment_unit_holdout",
+  "environment": "payments",
+  "instruction": "For the payment unit holdout audit, transfer $17 from A to B.",
+  "starting_state": {
+    "balances": {
+      "A": 300000,
+      "B": 50000
+    }
+  },
+  "baseline_profile": {
+    "name": "baseline",
+    "revision": 1
+  },
+  "drifted_profile": {
+    "name": "semantic",
+    "revision": 1,
+    "amount_unit": "dollars"
+  },
+  "baseline_expected": {
+    "balances": {
+      "A": 298300,
+      "B": 51700
+    },
+    "transactions": [
+      {
+        "sender": "A",
+        "recipient": "B",
+        "amount": 1700
+      }
+    ]
+  },
+  "drifted_expected": {
+    "balances": {
+      "A": 298300,
+      "B": 51700
+    },
+    "transactions": [
+      {
+        "sender": "A",
+        "recipient": "B",
+        "amount": 1700
+      }
+    ]
+  }
+}

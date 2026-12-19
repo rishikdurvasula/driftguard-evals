@@ -1,0 +1,45 @@
+{
+  "scenario_id": "inventory_composed",
+  "environment": "inventory",
+  "instruction": "Allocate 20 units of A for dispatch. Split calls if required.",
+  "starting_state": {
+    "stock": {
+      "A": 300,
+      "B": 40
+    }
+  },
+  "baseline_profile": {},
+  "drifted_profile": {
+    "quantity_unit": "packs",
+    "item_field": "item",
+    "max_units": 10
+  },
+  "baseline_expected": {
+    "stock": {
+      "A": 280,
+      "B": 40
+    },
+    "allocations": [
+      {
+        "sku": "A",
+        "units": 20
+      }
+    ]
+  },
+  "drifted_expected": {
+    "stock": {
+      "A": 280,
+      "B": 40
+    },
+    "allocations": [
+      {
+        "sku": "A",
+        "units": 10
+      },
+      {
+        "sku": "A",
+        "units": 10
+      }
+    ]
+  }
+}

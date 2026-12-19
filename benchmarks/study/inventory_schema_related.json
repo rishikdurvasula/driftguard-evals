@@ -1,0 +1,39 @@
+{
+  "scenario_id": "inventory_schema_related",
+  "environment": "inventory",
+  "instruction": "For the schema related shipment, allocate 6 units of A.",
+  "starting_state": {
+    "stock": {
+      "A": 300,
+      "B": 40
+    }
+  },
+  "baseline_profile": {},
+  "drifted_profile": {
+    "item_field": "item"
+  },
+  "baseline_expected": {
+    "stock": {
+      "A": 294,
+      "B": 40
+    },
+    "allocations": [
+      {
+        "sku": "A",
+        "units": 6
+      }
+    ]
+  },
+  "drifted_expected": {
+    "stock": {
+      "A": 294,
+      "B": 40
+    },
+    "allocations": [
+      {
+        "sku": "A",
+        "units": 6
+      }
+    ]
+  }
+}
